@@ -1,0 +1,13 @@
+.next/
+node_modules/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+package-lock.json
+next-env.d.ts
+src/db/migrations/
+openspec/
+.claude/
+.agents/
+AGENTS.md

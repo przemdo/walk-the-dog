@@ -1,0 +1,34 @@
+schema: spec-driven
+skillsScope: project
+
+# Project context: constraints for every artifact and workflow.
+# Keep this to rules an agent can't infer from the code.
+context: |
+  Walk the Dog is a family chore app: dog walks first, other chores possibly later.
+  Users are parents and children. Only parents can change a family's data,
+  such as the schedule and members; children have read-only access unless a spec says otherwise.
+  Enforce every permission on the server. Hiding a control in the UI is never enough.
+  The UI is English only. Write text directly in components, with no translation library.
+  Design mobile-first: phones are the main device. Keep the UI clean and simple,
+  and prefer fewer screens and controls over more features.
+  Hosting must stay zero-ops on free tiers (currently Vercel + Neon Postgres).
+  Do not use Supabase. Do not add services that need a server to run.
+  Keep business logic in plain TypeScript modules under src/server; route and page files stay thin.
+  Model chores generically (a chore record) even while dog walking is the only chore.
+
+rules:
+  proposal:
+    - State what is out of scope.
+  specs:
+    - For each behaviour that differs by role, give a scenario for a parent and one for a child.
+  design:
+    - Check the current documentation of any library before relying on its API, and say which version it covers.
+  tasks:
+    - Each task group lands its own unit or integration tests and, for user-facing behaviour, Playwright tests on the mobile profiles.
+    - Keep coverage at or above the 80% thresholds defined in the quality-gates spec.
+
+operations:
+  apply:
+    guidance:
+      - Run lint, typecheck, unit/integration tests with coverage and the affected Playwright tests before marking a task done.
+      - Mark a task done only when its stated verification passes. If it can't be run, say so instead.
