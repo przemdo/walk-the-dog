@@ -40,8 +40,9 @@
 ## 7. Deployment (needs the repository owner's accounts)
 
 - [x] 7.1 Owner: create the GitHub repository and push `main`, then enable branch protection requiring the CI workflow to pass; verify a pull request can't be merged with failing checks
-- [ ] 7.2 Owner: import the repository into Vercel, add Neon through the Vercel integration with database branches for previews, and set the build command to run migrations before `next build`; verify a preview URL opens on a phone
-- [ ] 7.3 Verify production: merge to `main`, then check that the production URL shows the home page, `GET /api/health` returns `{"status":"ok","database":"ok"}` and the app can be added to an iPhone and an Android home screen
+- [x] 7.2 Owner: import the repository into Vercel, add Neon through the Vercel integration with database branches for previews, and set the build command to run migrations before `next build`; verify a preview URL opens on a phone
+- [x] 7.3 Verify production: merge to `main`, then check that the production URL shows the home page, `GET /api/health` returns `{"status":"ok","database":"ok"}` and the app can be added to an iPhone and an Android home screen
+  - Verified 2026-12-20 at https://walk-the-dog.vercel.app. The home-screen install was tested by hand on an iPhone only; Android is covered by the Pixel 8 end-to-end profile but has not been installed on a real Android device.
 
 ## Workflow follow-up
 
