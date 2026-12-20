@@ -1,0 +1,53 @@
+# app-shell Specification
+
+## Purpose
+
+Provides the installable, mobile-first frame every Walk the Dog screen lives in, plus a health check that shows whether the deployed app can reach its database.
+
+## Requirements
+
+### Requirement: Home page is served
+The system SHALL serve a home page at the root URL that shows the application name, "Walk the Dog".
+
+#### Scenario: Visitor opens the root URL
+- **WHEN** a visitor requests `/`
+- **THEN** the system responds with HTTP 200
+- **AND** the page shows the heading "Walk the Dog"
+
+### Requirement: Layout is usable on phones
+The system SHALL render every page without horizontal scrolling on viewports 360 CSS pixels wide and larger, and SHALL declare a responsive viewport.
+
+#### Scenario: Page on a small phone
+- **WHEN** the home page is displayed on a 360 px wide viewport
+- **THEN** the page content is no wider than the viewport
+
+#### Scenario: Page on a desktop browser
+- **WHEN** the home page is displayed on a 1280 px wide viewport
+- **THEN** the content is shown in a centered column and stays readable
+
+### Requirement: App can be installed to the home screen
+The system SHALL publish a web app manifest that names the app "Walk the Dog", sets the start URL to `/`, uses standalone display mode and provides icons of at least 192 px and 512 px.
+
+#### Scenario: Browser reads the manifest
+- **WHEN** a browser requests the manifest linked from the home page
+- **THEN** the system responds with a valid manifest containing the name "Walk the Dog", start URL `/`, display `standalone` and icons sized 192x192 and 512x512
+
+### Requirement: Health check reports database status
+The system SHALL expose `GET /api/health`, which reports whether the application can reach its database, without requiring authentication and without revealing connection details.
+
+#### Scenario: Database reachable
+- **WHEN** a client requests `GET /api/health` and the database answers a test query
+- **THEN** the system responds with HTTP 200 and a JSON body `{"status":"ok","database":"ok"}`
+
+#### Scenario: Database unreachable
+- **WHEN** a client requests `GET /api/health` and the database cannot be reached
+- **THEN** the system responds with HTTP 503 and a JSON body `{"status":"error","database":"unreachable"}`
+- **AND** the response contains no connection strings, hostnames or stack traces
+
+### Requirement: Unknown pages show a not-found page
+The system SHALL respond to unknown URLs with HTTP 404 and a page in the app's layout that links back to the home page.
+
+#### Scenario: Visitor opens a missing page
+- **WHEN** a visitor requests a URL that does not exist
+- **THEN** the system responds with HTTP 404
+- **AND** the page offers a link to `/`
