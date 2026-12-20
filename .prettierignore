@@ -11,3 +11,6 @@ openspec/
 .claude/
 .agents/
 AGENTS.md
+# Written by the Neon CLI (neon mcp / neon skills); keep their own formatting.
+.mcp.json
+skills-lock.json
