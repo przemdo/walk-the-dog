@@ -12,5 +12,3 @@ describe("AppTitle", () => {
     ).toBeInTheDocument();
   });
 });
-
-export const lintGateCheck: any = "not allowed";
