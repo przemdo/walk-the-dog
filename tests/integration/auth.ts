@@ -20,14 +20,20 @@ export function recordingMailer(): Mailer & { sent: MailMessage[] } {
 
 /** An auth instance on the test database, with a recording mailer. */
 export function createTestAuth(
-  options: { rateLimit?: boolean; mailer?: Mailer } = {},
+  options: {
+    rateLimit?: boolean;
+    mailer?: Mailer;
+    baseURL?: string;
+    trustedOrigins?: string[];
+  } = {},
 ): { auth: Auth; mailer: Mailer & { sent: MailMessage[] } } {
   const mailer =
     (options.mailer as Mailer & { sent: MailMessage[] }) ?? recordingMailer();
   const auth = createAuth({
     db: getDb(),
     mailer,
-    baseURL: TEST_APP_URL,
+    baseURL: options.baseURL ?? TEST_APP_URL,
+    trustedOrigins: options.trustedOrigins,
     secret: TEST_ENV.BETTER_AUTH_SECRET,
     rateLimit: options.rateLimit ?? false,
   });

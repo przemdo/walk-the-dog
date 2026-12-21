@@ -8,7 +8,12 @@ import { eq } from "drizzle-orm";
 
 import { type Database, getDb } from "@/db/client";
 import * as schema from "@/db/schema";
-import { getEnv, isRateLimitEnabled, resolveAppUrl } from "@/lib/env";
+import {
+  getEnv,
+  isRateLimitEnabled,
+  resolveAppUrl,
+  resolveTrustedOrigins,
+} from "@/lib/env";
 
 import { passwordResetEmail } from "./emails";
 import { getMailer, type Mailer } from "./mail";
@@ -66,6 +71,8 @@ export type AuthDeps = {
   mailer: Mailer;
   /** The app's public URL; the auth API lives under `/api/auth`. */
   baseURL: string;
+  /** Origins trusted besides `baseURL`, such as a preview's deployment URL. */
+  trustedOrigins?: string[];
   secret: string;
   rateLimit: boolean;
 };
@@ -78,6 +85,7 @@ export function createAuth({
   db,
   mailer,
   baseURL,
+  trustedOrigins = [],
   secret,
   rateLimit,
 }: AuthDeps) {
@@ -88,6 +96,7 @@ export function createAuth({
   return betterAuth({
     appName: "Walk the Dog",
     baseURL,
+    trustedOrigins,
     secret,
     database: drizzleAdapter(db, { provider: "pg", schema }),
     emailAndPassword: {
@@ -132,6 +141,9 @@ export function createAuth({
       modelName: "rate_limit",
     },
     advanced: {
+      // Better Auth skips the origin check when NODE_ENV=test. Keep it on
+      // everywhere, so integration tests check origins as production does.
+      disableOriginCheck: false,
       ipAddress: {
         ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for"],
       },
@@ -188,6 +200,7 @@ export function getAuth(): Auth {
       db: getDb(),
       mailer: getMailer(),
       baseURL: resolveAppUrl(env),
+      trustedOrigins: resolveTrustedOrigins(env),
       secret: env.BETTER_AUTH_SECRET,
       rateLimit: isRateLimitEnabled(env),
     });
