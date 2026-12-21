@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { signUp } from "./support/accounts";
+
 test.describe("Home page is served", () => {
   test("visitor opens the root URL", async ({ page }) => {
     const response = await page.goto("/");
@@ -8,6 +10,30 @@ test.describe("Home page is served", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Walk the Dog" }),
     ).toBeVisible();
+  });
+
+  test("signed-out visitor sees how to get in", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.getByRole("link", { name: "Log in" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
+    await expect(page.getByRole("link", { name: "Sign up" })).toHaveAttribute(
+      "href",
+      "/signup",
+    );
+  });
+
+  test("signed-in user opens the root URL", async ({ page }) => {
+    await signUp(page);
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Walk the Dog" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Log in" })).toHaveCount(0);
   });
 });
 

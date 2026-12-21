@@ -1,0 +1,149 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import { logIn, signUp, SLOW_AUTH_TIMEOUT } from "./support/accounts";
+import { seedFamily } from "./support/seed";
+
+function member(page: Page, name: string) {
+  return page
+    .getByRole("list", { name: "Members" })
+    .getByRole("listitem")
+    .filter({
+      hasText: name,
+    });
+}
+
+test.describe("Signed-in user without a family can create one", () => {
+  test("home page offers to create a family, then shows it", async ({
+    page,
+  }) => {
+    await signUp(page, { name: "Alex" });
+
+    await expect(
+      page.getByRole("heading", { name: "Create your family" }),
+    ).toBeVisible();
+    await expect(page.getByText(/invitation email/)).toBeVisible();
+
+    await page.getByLabel("Family name").fill("The Smiths");
+    await page.getByRole("button", { name: "Create family" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: "The Smiths" }),
+    ).toBeVisible();
+    await expect(member(page, "Alex")).toContainText("(you)");
+    await expect(member(page, "Alex")).toContainText("Parent");
+  });
+
+  test("empty name is refused", async ({ page }) => {
+    await signUp(page);
+
+    await page.getByRole("button", { name: "Create family" }).click();
+
+    await expect(page.getByText("Enter a name for your family.")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Create your family" }),
+    ).toBeVisible();
+  });
+});
+
+test.describe("Members can view their own family only", () => {
+  test("parent views the family", async ({ page }) => {
+    const family = await seedFamily();
+    await logIn(page, family.parent);
+
+    await expect(
+      page.getByRole("heading", { name: "The Smiths" }),
+    ).toBeVisible();
+    await expect(member(page, "Pat")).toContainText("Parent");
+    await expect(member(page, "Kid")).toContainText("Child");
+  });
+
+  test("child views the family without any controls", async ({ page }) => {
+    const family = await seedFamily();
+    await logIn(page, family.members[0]);
+
+    await expect(
+      page.getByRole("heading", { name: "The Smiths" }),
+    ).toBeVisible();
+    await expect(member(page, "Pat")).toContainText("Parent");
+    await expect(member(page, "Kid")).toContainText("(you)");
+    await expect(member(page, "Kid")).toContainText("Child");
+
+    // Parents' controls are not rendered for a child.
+    await expect(page.getByRole("button", { name: /Invite/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Remove/ })).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Leave family" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Invitations" }),
+    ).toHaveCount(0);
+  });
+});
+
+test.describe("Removing and leaving", () => {
+  test("a parent removes a child, who then sees the create-family form", async ({
+    page,
+    browser,
+  }, testInfo) => {
+    const family = await seedFamily();
+    const kid = family.members[0];
+
+    // The child is signed in on another device.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { defaultBrowserType, ...device } = testInfo.project.use;
+    const childContext = await browser.newContext({
+      ...device,
+      baseURL: device.baseURL ?? "http://localhost:3100",
+    });
+    const childPage = await childContext.newPage();
+    await logIn(childPage, kid);
+    await expect(member(childPage, "Kid")).toContainText("(you)", {
+      timeout: SLOW_AUTH_TIMEOUT,
+    });
+
+    await logIn(page, family.parent);
+    await page.getByRole("button", { name: "Remove Kid" }).click();
+    const dialog = page.getByRole("alertdialog");
+    await expect(dialog).toContainText("Remove Kid?");
+    await dialog.getByRole("button", { name: "Remove" }).click();
+
+    await expect(member(page, "Kid")).toHaveCount(0);
+    await expect(member(page, "Pat")).toBeVisible();
+
+    await childPage.reload();
+    await expect(
+      childPage.getByRole("heading", { name: "Create your family" }),
+    ).toBeVisible();
+    await childContext.close();
+  });
+
+  test("a child leaves the family", async ({ page }) => {
+    const family = await seedFamily();
+    await logIn(page, family.members[0]);
+
+    await page.getByRole("button", { name: "Leave family" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Leave" })
+      .click();
+
+    await expect(
+      page.getByRole("heading", { name: "Create your family" }),
+    ).toBeVisible();
+  });
+
+  test("the only parent can't leave", async ({ page }) => {
+    const family = await seedFamily();
+    await logIn(page, family.parent);
+
+    await page.getByRole("button", { name: "Leave family" }).click();
+    const dialog = page.getByRole("alertdialog");
+    await dialog.getByRole("button", { name: "Leave" }).click();
+
+    await expect(dialog.getByRole("alert")).toHaveText(
+      "A family needs at least one parent.",
+    );
+    await dialog.getByRole("button", { name: "Keep" }).click();
+    await expect(member(page, "Pat")).toContainText("Parent");
+  });
+});

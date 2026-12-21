@@ -1,7 +1,7 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
-import { getEnv } from "@/lib/env";
+import { getDatabaseEnv } from "@/lib/env";
 
 import * as schema from "./schema";
 
@@ -19,7 +19,7 @@ const globalForDb = globalThis as typeof globalThis & { __db?: Database };
 
 /** The app's shared database connection, created on first use. */
 export function getDb(): Database {
-  globalForDb.__db ??= createDb(getEnv().DATABASE_URL);
+  globalForDb.__db ??= createDb(getDatabaseEnv().DATABASE_URL);
   return globalForDb.__db;
 }
 
