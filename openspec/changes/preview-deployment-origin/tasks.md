@@ -22,7 +22,7 @@
 
 ## 3. Integration check
 
-- [ ] 3.1 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage` (every metric at 80% or more) and the affected Playwright tests (`tests/e2e/accounts.spec.ts` and `tests/e2e/password-reset.spec.ts`) on both phone profiles. Push the branch, verify every CI job passes, then run `openspec validate preview-deployment-origin --strict`.
+- [x] 3.1 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage` (every metric at 80% or more) and the affected Playwright tests (`tests/e2e/accounts.spec.ts` and `tests/e2e/password-reset.spec.ts`) on both phone profiles. Push the branch, verify every CI job passes, then run `openspec validate preview-deployment-origin --strict`.
 
 ## 4. Deployment
 
