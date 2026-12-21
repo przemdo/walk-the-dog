@@ -27,6 +27,18 @@ test.describe("Home page is served", () => {
     );
   });
 
+  test("signed-out visitor sees the Sign up link's outline", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const borderColor = await page
+      .getByRole("link", { name: "Sign up" })
+      .evaluate((link) => getComputedStyle(link).borderTopColor);
+    expect(borderColor).not.toBe("rgba(0, 0, 0, 0)");
+    expect(borderColor).not.toBe("transparent");
+  });
+
   test("signed-in user opens the root URL", async ({ page }) => {
     const family = await seedFamily();
     await logIn(page, family.parent);
