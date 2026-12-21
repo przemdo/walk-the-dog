@@ -73,7 +73,7 @@
 ## 6. Deployment
 
 - [x] 6.1 Verify a preview deployment of the branch builds and applies `0002_chores`. On a phone, check that an existing family opens on the schedule with every slot empty and today marked. Then, as a parent, assign a child to a slot, and check as the child that the slot shows them with no controls.
-- [ ] 6.2 Merge to `main`. Verify on production that the schedule loads for an existing family, that a parent can assign and clear a slot, and that `GET /api/health` returns `{"status":"ok","database":"ok"}`.
+- [x] 6.2 Merge to `main`. Verify on production that the schedule loads for an existing family, that a parent can assign and clear a slot, and that `GET /api/health` returns `{"status":"ok","database":"ok"}`.
 
 ## Workflow follow-up
 
