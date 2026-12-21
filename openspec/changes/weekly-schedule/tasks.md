@@ -68,7 +68,7 @@
 
 ## 5. Integration check
 
-- [ ] 5.1 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage` (every metric at 80% or more) and `npm run test:e2e` locally. Push the branch and verify every CI job passes. Then run `openspec validate weekly-schedule --strict`.
+- [x] 5.1 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage` (every metric at 80% or more) and `npm run test:e2e` locally. Push the branch and verify every CI job passes. Then run `openspec validate weekly-schedule --strict`.
 
 ## 6. Deployment
 
