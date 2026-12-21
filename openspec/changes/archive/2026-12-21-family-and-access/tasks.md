@@ -127,8 +127,8 @@
 
 - [x] 11.1 Owner: choose the production SMTP provider (Resend with a domain you control, or another free SMTP provider with a verified sender; see design.md Open Questions). Set `BETTER_AUTH_SECRET` (generated with `openssl rand -base64 32`), `SMTP_URL` and `MAIL_FROM` in Vercel for Production and Preview. Verify a preview deployment of the branch builds, migrates and lets you sign up.
 - [x] 11.2 Verify on the preview from a phone: create a family, invite a second email address as a child, and open the email's link on the phone. Sign up through it and check the child sees the family but no controls. Then remove the child as the parent.
-- [ ] 11.3 Merge to `main`. Verify on production that sign-up, log in, log out, an invitation email with a working link and a password reset all work.
-- [ ] 11.4 Owner: turn off Neon Managed Auth on the Neon project (Console → Auth). Verify production still works and `GET /api/health` returns `{"status":"ok","database":"ok"}`.
+- [x] 11.3 Merge to `main`. Verify on production that sign-up, log in, log out, an invitation email with a working link and a password reset all work.
+- [x] 11.4 Owner: turn off Neon Managed Auth on the Neon project (Console → Auth). Verify production still works and `GET /api/health` returns `{"status":"ok","database":"ok"}`.
 
 ## Workflow follow-up
 
