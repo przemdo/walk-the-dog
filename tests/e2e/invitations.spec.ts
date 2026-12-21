@@ -8,6 +8,7 @@ import {
   uniqueEmail,
 } from "./support/accounts";
 import { linkIn, waitForEmail } from "./support/mailpit";
+import { expectSchedule, openFamilyPage } from "./support/navigation";
 import {
   expireInvitationsTo,
   seedFamily,
@@ -45,9 +46,10 @@ async function openLink(page: Page, link: string): Promise<void> {
 async function logInAsParent(page: Page) {
   const family = await seedFamily();
   await logIn(page, family.parent);
-  await expect(page.getByRole("heading", { name: "Invitations" })).toBeVisible({
-    timeout: SLOW_AUTH_TIMEOUT,
-  });
+  await openFamilyPage(page);
+  await expect(
+    page.getByRole("heading", { name: "Invitations" }),
+  ).toBeVisible();
   return family;
 }
 
@@ -180,9 +182,12 @@ test.describe("Joining through an invitation", () => {
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Sign up" }).click();
 
-    await expect(page.getByRole("heading", { name: "The Smiths" })).toBeVisible(
-      { timeout: SLOW_AUTH_TIMEOUT },
-    );
+    // A new member lands on the schedule.
+    await expectSchedule(page);
+    await openFamilyPage(page);
+    await expect(
+      page.getByRole("heading", { name: "The Smiths" }),
+    ).toBeVisible();
     await expect(member(page, "Sam")).toContainText("(you)");
     await expect(member(page, "Sam")).toContainText("Child");
     await expect(member(page, "Pat")).toContainText("Parent");
@@ -209,6 +214,8 @@ test.describe("Joining through an invitation", () => {
     });
     await page.getByRole("button", { name: "Join" }).click();
 
+    await expectSchedule(page);
+    await openFamilyPage(page);
     await expect(
       page.getByRole("heading", { name: "The Smiths" }),
     ).toBeVisible();

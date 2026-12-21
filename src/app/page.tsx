@@ -5,9 +5,10 @@ import { Suspense } from "react";
 import { AppTitle } from "@/components/app-title";
 import { LogOutButton } from "@/components/auth/log-out-button";
 import { CreateFamilyForm } from "@/components/family/create-family-form";
-import { FamilyScreen } from "@/components/family/family-screen";
+import { ScheduleScreen } from "@/components/schedule/schedule-screen";
 import { buttonVariants } from "@/components/ui/button";
-import { getMyFamily } from "@/server/families";
+import { cn } from "@/lib/utils";
+import { getSchedule } from "@/server/schedule";
 import { getCurrentUser } from "@/server/session";
 
 export default function Home() {
@@ -58,10 +59,20 @@ async function HomeContent() {
     );
   }
 
-  const result = await getMyFamily(await headers());
+  const result = await getSchedule(await headers());
   if (!result.ok) return null;
-  return result.family ? (
-    <FamilyScreen family={result.family} />
+  return result.schedule ? (
+    <ScheduleScreen
+      schedule={result.schedule}
+      action={
+        <Link
+          href="/family"
+          className={cn(buttonVariants({ variant: "outline" }), "h-9")}
+        >
+          Family
+        </Link>
+      }
+    />
   ) : (
     <CreateFamilyForm />
   );

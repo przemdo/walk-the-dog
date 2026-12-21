@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-import { signUp } from "./support/accounts";
+import { logIn, signUp } from "./support/accounts";
+import { expectSchedule } from "./support/navigation";
+import { seedFamily } from "./support/seed";
 
 test.describe("Home page is served", () => {
   test("visitor opens the root URL", async ({ page }) => {
@@ -26,7 +28,9 @@ test.describe("Home page is served", () => {
   });
 
   test("signed-in user opens the root URL", async ({ page }) => {
-    await signUp(page);
+    const family = await seedFamily();
+    await logIn(page, family.parent);
+    await expectSchedule(page);
     await page.goto("/");
 
     await expect(
@@ -34,6 +38,27 @@ test.describe("Home page is served", () => {
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Log in" })).toHaveCount(0);
+    await expectSchedule(page);
+    await expect(page.getByRole("link", { name: "Family" })).toHaveAttribute(
+      "href",
+      "/family",
+    );
+  });
+
+  test("signed-in user without a family opens the root URL", async ({
+    page,
+  }) => {
+    await signUp(page);
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Walk the Dog" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Create your family" }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Family" })).toHaveCount(0);
   });
 });
 

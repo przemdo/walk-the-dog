@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   accept: vi.fn(),
   removeMember: vi.fn(),
   leave: vi.fn(),
+  setSlot: vi.fn(),
   redirect: vi.fn(() => {
     throw new Error("NEXT_REDIRECT");
   }),
@@ -31,6 +32,7 @@ vi.mock("@/server/invitations", () => ({
   accept: mocks.accept,
   EMAIL_NOT_SENT: "email not sent",
 }));
+vi.mock("@/server/schedule", () => ({ setSlot: mocks.setSlot }));
 
 import {
   acceptInvitationAction,
@@ -41,6 +43,7 @@ import {
   leaveFamilyAction,
   removeMemberAction,
   resendAction,
+  setSlotAction,
 } from "./actions";
 
 const requestHeaders = new Headers({ cookie: "session=abc" });
@@ -247,12 +250,12 @@ describe("removeMemberAction", () => {
 });
 
 describe("leaveFamilyAction", () => {
-  it("leaves and refreshes", async () => {
+  it("leaves and goes to the home page", async () => {
     mocks.leave.mockResolvedValue({ ok: true });
 
-    expect(await leaveFamilyAction()).toEqual({});
+    await expect(leaveFamilyAction()).rejects.toThrow("NEXT_REDIRECT");
     expect(mocks.leave).toHaveBeenCalledWith(requestHeaders);
-    expect(mocks.refresh).toHaveBeenCalled();
+    expect(mocks.redirect).toHaveBeenCalledWith("/");
   });
 
   it("returns the last-parent message", async () => {
@@ -265,5 +268,31 @@ describe("leaveFamilyAction", () => {
     expect(await leaveFamilyAction()).toEqual({
       error: "A family needs at least one parent.",
     });
+  });
+});
+
+describe("setSlotAction", () => {
+  const input = {
+    choreId: "c1",
+    weekday: 1,
+    timeOfDay: "morning",
+    memberId: "m1",
+  } as const;
+
+  it("passes the request headers and the slot to setSlot, then refreshes", async () => {
+    mocks.setSlot.mockResolvedValue({ ok: true });
+
+    expect(await setSlotAction(input)).toEqual({});
+    expect(mocks.setSlot).toHaveBeenCalledWith(requestHeaders, input);
+    expect(mocks.refresh).toHaveBeenCalled();
+  });
+
+  it("returns the failure message and doesn't refresh", async () => {
+    mocks.setSlot.mockResolvedValue(failure);
+
+    expect(await setSlotAction({ ...input, memberId: null })).toEqual({
+      error: "Only a parent can do that.",
+    });
+    expect(mocks.refresh).not.toHaveBeenCalled();
   });
 });
