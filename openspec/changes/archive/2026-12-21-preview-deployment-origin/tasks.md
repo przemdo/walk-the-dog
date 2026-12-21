@@ -26,8 +26,8 @@
 
 ## 4. Deployment
 
-- [ ] 4.1 On the branch's preview, open its unique deployment URL (`walk-the-dog-<hash>-przemdos-projects.vercel.app`) on a phone and log in with an existing account. Verify that you land on the home page signed in. Then log in at the branch URL, and check that a password reset requested at the deployment URL emails a link to the branch URL.
-- [ ] 4.2 Merge to `main`. Verify that log-in works on production (www.walk-the-dog.app) and that `GET /api/health` returns `{"status":"ok","database":"ok"}`.
+- [x] 4.1 On the branch's preview, open its unique deployment URL (`walk-the-dog-<hash>-przemdos-projects.vercel.app`) on a phone and log in with an existing account. Verify that you land on the home page signed in. Then log in at the branch URL, and check that a password reset requested at the deployment URL emails a link to the branch URL.
+- [x] 4.2 Merge to `main`. Verify that log-in works on production (www.walk-the-dog.app) and that `GET /api/health` returns `{"status":"ok","database":"ok"}`.
 
 ## Workflow follow-up
 
