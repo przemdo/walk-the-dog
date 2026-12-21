@@ -3,11 +3,17 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 
 import { createDb, type Database } from "@/db/client";
-import { family_invitation } from "@/db/schema";
+import {
+  chore_assignment,
+  family_invitation,
+  family_member,
+} from "@/db/schema";
 import { type Auth, createAuth } from "@/server/auth";
 import { invite } from "@/server/invitations";
 import { createSmtpMailer } from "@/server/mail";
 import type { FamilyRole } from "@/server/roles";
+import { ensureChore } from "@/server/schedule";
+import type { TimeOfDay, Weekday } from "@/server/week";
 
 import { testDatabaseUrl } from "../../integration/test-database";
 import { TEST_ENV } from "../../test-env";
@@ -142,4 +148,22 @@ export async function expireInvitationsTo(email: string): Promise<void> {
     .update(family_invitation)
     .set({ expiresAt: new Date(Date.now() - 60_000) })
     .where(eq(family_invitation.email, email.toLowerCase()));
+}
+
+/** Assigns a member of a seeded family to a slot of its dog-walk schedule. */
+export async function seedSlot(
+  family: SeededFamily,
+  who: SeededUser,
+  weekday: Weekday,
+  timeOfDay: TimeOfDay,
+): Promise<void> {
+  seedAuth();
+  const { id: choreId } = await ensureChore(db!, family.familyId, "dog_walk");
+  const [membership] = await db!
+    .select({ id: family_member.id })
+    .from(family_member)
+    .where(eq(family_member.userId, who.id));
+  await db!
+    .insert(chore_assignment)
+    .values({ choreId, weekday, timeOfDay, memberId: membership.id });
 }

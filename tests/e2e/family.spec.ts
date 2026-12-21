@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { logIn, signUp, SLOW_AUTH_TIMEOUT } from "./support/accounts";
+import { logIn, signUp } from "./support/accounts";
+import { expectSchedule, openFamilyPage } from "./support/navigation";
 import { seedFamily } from "./support/seed";
 
 function member(page: Page, name: string) {
@@ -13,7 +14,7 @@ function member(page: Page, name: string) {
 }
 
 test.describe("Signed-in user without a family can create one", () => {
-  test("home page offers to create a family, then shows it", async ({
+  test("home page offers to create a family, then shows its schedule", async ({
     page,
   }) => {
     await signUp(page, { name: "Alex" });
@@ -26,6 +27,8 @@ test.describe("Signed-in user without a family can create one", () => {
     await page.getByLabel("Family name").fill("The Smiths");
     await page.getByRole("button", { name: "Create family" }).click();
 
+    await expectSchedule(page);
+    await openFamilyPage(page);
     await expect(
       page.getByRole("heading", { name: "The Smiths" }),
     ).toBeVisible();
@@ -49,6 +52,7 @@ test.describe("Members can view their own family only", () => {
   test("parent views the family", async ({ page }) => {
     const family = await seedFamily();
     await logIn(page, family.parent);
+    await openFamilyPage(page);
 
     await expect(
       page.getByRole("heading", { name: "The Smiths" }),
@@ -60,6 +64,7 @@ test.describe("Members can view their own family only", () => {
   test("child views the family without any controls", async ({ page }) => {
     const family = await seedFamily();
     await logIn(page, family.members[0]);
+    await openFamilyPage(page);
 
     await expect(
       page.getByRole("heading", { name: "The Smiths" }),
@@ -97,11 +102,10 @@ test.describe("Removing and leaving", () => {
     });
     const childPage = await childContext.newPage();
     await logIn(childPage, kid);
-    await expect(member(childPage, "Kid")).toContainText("(you)", {
-      timeout: SLOW_AUTH_TIMEOUT,
-    });
+    await expectSchedule(childPage);
 
     await logIn(page, family.parent);
+    await openFamilyPage(page);
     await page.getByRole("button", { name: "Remove Kid" }).click();
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toContainText("Remove Kid?");
@@ -120,6 +124,7 @@ test.describe("Removing and leaving", () => {
   test("a child leaves the family", async ({ page }) => {
     const family = await seedFamily();
     await logIn(page, family.members[0]);
+    await openFamilyPage(page);
 
     await page.getByRole("button", { name: "Leave family" }).click();
     await page
@@ -135,6 +140,7 @@ test.describe("Removing and leaving", () => {
   test("the only parent can't leave", async ({ page }) => {
     const family = await seedFamily();
     await logIn(page, family.parent);
+    await openFamilyPage(page);
 
     await page.getByRole("button", { name: "Leave family" }).click();
     const dialog = page.getByRole("alertdialog");
@@ -145,5 +151,45 @@ test.describe("Removing and leaving", () => {
     );
     await dialog.getByRole("button", { name: "Keep" }).click();
     await expect(member(page, "Pat")).toContainText("Parent");
+  });
+});
+
+test.describe("The family screen has its own page", () => {
+  test("Family opens the family page and Back to schedule returns", async ({
+    page,
+  }) => {
+    const family = await seedFamily();
+    await logIn(page, family.members[0]);
+
+    await openFamilyPage(page);
+    await expect(
+      page.getByRole("heading", { name: "The Smiths" }),
+    ).toBeVisible();
+    await expect(member(page, "Pat")).toContainText("Parent");
+
+    await page.getByRole("link", { name: "Back to schedule" }).click();
+    await expect(page).toHaveURL("/");
+    await expectSchedule(page);
+  });
+
+  test("a user without a family is sent to the create-family form", async ({
+    page,
+  }) => {
+    await signUp(page);
+
+    await page.goto("/family");
+
+    await expect(page).toHaveURL("/");
+    await expect(
+      page.getByRole("heading", { name: "Create your family" }),
+    ).toBeVisible();
+  });
+
+  test("a signed-out visitor is sent to the home page", async ({ page }) => {
+    await page.goto("/family");
+
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign up" })).toBeVisible();
   });
 });

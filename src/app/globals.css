@@ -127,3 +127,24 @@
     @apply font-sans;
   }
 }
+
+/*
+ * Today's card on the schedule. The schedule root's data-today is set to
+ * the device's ISO weekday before the first paint (see schedule/today.tsx).
+ * Unlayered, so these win over the utilities' `hidden`.
+ */
+[data-today="1"] [data-weekday="1"],
+[data-today="2"] [data-weekday="2"],
+[data-today="3"] [data-weekday="3"],
+[data-today="4"] [data-weekday="4"],
+[data-today="5"] [data-weekday="5"],
+[data-today="6"] [data-weekday="6"],
+[data-today="7"] [data-weekday="7"] {
+  border-color: var(--primary);
+  background-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--primary);
+
+  & .today-badge {
+    display: inline-block;
+  }
+}

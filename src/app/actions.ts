@@ -15,6 +15,7 @@ import {
   invite,
   resend,
 } from "@/server/invitations";
+import { setSlot, type SlotInput } from "@/server/schedule";
 
 export type ActionState = {
   /** Something went wrong; nothing (or not everything) was done. */
@@ -104,9 +105,18 @@ export async function removeMemberAction(
   return {};
 }
 
-/** The signed-in member leaves their family. */
+/** The signed-in member leaves their family, then sees the home page. */
 export async function leaveFamilyAction(): Promise<{ error?: string }> {
   const result = await leave(await headers());
+  if (!result.ok) return { error: result.message };
+  redirect("/");
+}
+
+/** A parent assigns a member to a slot of the schedule, or clears it. */
+export async function setSlotAction(
+  input: SlotInput,
+): Promise<{ error?: string }> {
+  const result = await setSlot(await headers(), input);
   if (!result.ok) return { error: result.message };
   refresh();
   return {};
