@@ -11,7 +11,7 @@
 
   Update `.env.example`. Verify with unit tests for each variable's valid and invalid values, every URL fallback, and the production refusal.
 - [x] 1.3 Add `src/server/mail.ts` (a nodemailer SMTP transport from `SMTP_URL`, with `sendMail` awaiting delivery) and `src/server/emails.ts` (invitation and password-reset templates with absolute links). Verify with unit tests for the transport configuration (mocked), template content and links.
-- [ ] 1.4 Add a Mailpit service container to the CI e2e job and set `SMTP_URL`, `MAIL_FROM`, `BETTER_AUTH_SECRET` and `APP_URL` for both test jobs. Add the same values to Playwright's `webServer.env` and the integration setup, and add `AUTH_RATE_LIMIT=off` to the e2e server only. Verify by pushing the branch: the existing tests stay green.
+- [x] 1.4 Add a Mailpit service container to the CI e2e job and set `SMTP_URL`, `MAIL_FROM`, `BETTER_AUTH_SECRET` and `APP_URL` for both test jobs. Add the same values to Playwright's `webServer.env` and the integration setup, and add `AUTH_RATE_LIMIT=off` to the e2e server only. Verify by pushing the branch: the existing tests stay green.
 - [x] 1.5 Update `README.md` with the new environment variables, how to open Mailpit (http://localhost:8025) and how test emails are read. Verify a fresh `.env.local` copied from `.env.example` starts `npm run dev` without env errors.
 
 ## 2. Auth core and schema
@@ -121,7 +121,7 @@
 
 ## 10. Integration check
 
-- [ ] 10.1 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage` (every metric at 80% or more) and `npm run test:e2e` locally. Push the branch and verify every CI job passes. Then run `openspec validate family-and-access --strict`.
+- [x] 10.1 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage` (every metric at 80% or more) and `npm run test:e2e` locally. Push the branch and verify every CI job passes. Then run `openspec validate family-and-access --strict`.
 
 ## 11. Deployment (needs the repository owner's accounts)
 
