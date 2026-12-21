@@ -1,3 +1,3 @@
-// Drizzle table definitions. Tables are added by the changes that need them
-// (family-and-access, weekly-schedule); run `npm run db:generate` after editing.
-export {};
+// Drizzle table definitions. Run `npm run db:generate` after editing.
+// Accounts, sessions and families are Better Auth's tables (auth-schema.ts).
+export * from "./auth-schema";

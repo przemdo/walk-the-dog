@@ -21,7 +21,23 @@ npx playwright install chromium webkit  # browsers for end-to-end tests
 npm run dev                             # http://localhost:3000
 ```
 
-Postgres is published on host port **5433**, not 5432, so it never clashes with a Postgres already installed on your machine. Docker creates two databases: `walkthedog` for development and `walkthedog_test` for tests. Mailpit's inbox is at http://localhost:8025.
+Postgres is published on host port **5433**, not 5432, so it never clashes with a Postgres already installed on your machine. Docker creates two databases: `walkthedog` for development and `walkthedog_test` for tests.
+
+## Environment variables
+
+Every variable is listed, with a comment, in `.env.example`. The values there work for local development as they are.
+
+| Variable                 | Purpose                                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`           | Postgres connection string                                                                                  |
+| `BETTER_AUTH_SECRET`     | Signs sessions and tokens; at least 32 characters (`openssl rand -base64 32`)                               |
+| `SMTP_URL`, `MAIL_FROM`  | Where invitation and password-reset emails are sent, and who they come from                                 |
+| `APP_URL` (optional)     | Public URL for links in emails; defaults to the Vercel URL, or `http://localhost:3000`                      |
+| `AUTH_RATE_LIMIT` (opt.) | `on`/`off` overrides sign-in rate limiting (on in production builds; `off` is refused on Vercel production) |
+
+## Email
+
+The app sends invitation and password-reset emails through SMTP. Locally they go to **Mailpit**, which keeps every message instead of delivering it: open its inbox at http://localhost:8025. Tests send to the same Mailpit, and the end-to-end tests read messages through its API (`http://localhost:8025/api/v1/…`, overridable with `MAILPIT_URL`). In CI, Mailpit runs as a service container. In production, `SMTP_URL` points at the email provider's SMTP server.
 
 ## Checks
 
@@ -70,12 +86,14 @@ openspec/         specs and planned changes (see "How changes are made")
 
 - **Lint, format and types**
 - **Unit and integration tests (coverage)**, against a Postgres service container
-- **End-to-end tests (Android and iPhone)**. If they fail, the Playwright report and traces are uploaded as an artifact.
+- **End-to-end tests (Android and iPhone)**, with Postgres and Mailpit service containers. If they fail, the Playwright report and traces are uploaded as an artifact.
 - **CI passed**, which succeeds only if all the jobs above did. Make this the required check for `main`.
 
 ## Deployment
 
 Vercel builds the app from GitHub. `main` deploys to production, and every other branch gets a preview URL. The Neon integration on Vercel provides `DATABASE_URL`, with a separate database branch for each preview, so previews never touch production data. `vercel.json` makes the build run `npm run db:migrate` before `next build`, so each environment migrates its own database. If a migration fails, the deployment fails and the previous version keeps serving.
+
+`BETTER_AUTH_SECRET`, `SMTP_URL` and `MAIL_FROM` must be set in the Vercel project for both Production and Preview, using a different secret from the one in `.env.example`. Links in emails use the deployment's own URL unless `APP_URL` is set.
 
 ## How changes are made
 
