@@ -32,6 +32,12 @@ const envSchema = z
     VERCEL_ENV: z.string().optional(),
     VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
     VERCEL_BRANCH_URL: z.string().optional(),
+    VERCEL_URL: z
+      .string()
+      .regex(/^[a-z0-9.-]+(:\d+)?\/?$/i, {
+        error: "VERCEL_URL must be a host name without a scheme",
+      })
+      .optional(),
   })
   .refine(
     (env) =>
@@ -88,6 +94,17 @@ export function resolveAppUrl(env: Env): string {
         ? `https://${env.VERCEL_BRANCH_URL}`
         : "http://localhost:3000";
   return url.replace(/\/+$/, "");
+}
+
+/**
+ * Origins that auth trusts besides the app URL. On a Vercel preview that is
+ * the deployment's unique URL, so log-in works there as well as at the branch
+ * URL. Production and local runs trust nothing extra.
+ */
+export function resolveTrustedOrigins(env: Env): string[] {
+  if (env.VERCEL_ENV !== "preview" || !env.VERCEL_URL) return [];
+  const host = env.VERCEL_URL.toLowerCase().replace(/\/$/, "");
+  return [`https://${host}`];
 }
 
 /**

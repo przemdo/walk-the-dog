@@ -8,6 +8,7 @@ import {
   parseDatabaseEnv,
   parseEnv,
   resolveAppUrl,
+  resolveTrustedOrigins,
 } from "./env";
 
 const VALID_URL = "postgres://user:secret@localhost:5432/walkthedog";
@@ -136,6 +137,22 @@ describe("parseEnv", () => {
     ).not.toThrow();
   });
 
+  it("accepts VERCEL_URL as a plain host name", () => {
+    expect(
+      parseEnv({ ...VALID, VERCEL_URL: "walk-the-dog-abc123.vercel.app" })
+        .VERCEL_URL,
+    ).toBe("walk-the-dog-abc123.vercel.app");
+  });
+
+  it("rejects a VERCEL_URL with a scheme or a path", () => {
+    expect(() =>
+      parseEnv({ ...VALID, VERCEL_URL: "https://walk-the-dog.vercel.app" }),
+    ).toThrow(/VERCEL_URL must be a host name/);
+    expect(() =>
+      parseEnv({ ...VALID, VERCEL_URL: "walk-the-dog.vercel.app/login" }),
+    ).toThrow(/VERCEL_URL must be a host name/);
+  });
+
   it("does not echo secret values in the error", () => {
     const message = messageOf(() =>
       parseEnv({
@@ -189,6 +206,85 @@ describe("resolveAppUrl", () => {
 
   it("falls back to localhost:3000", () => {
     expect(resolveAppUrl(base)).toBe("http://localhost:3000");
+  });
+
+  it("keeps the branch URL on previews when VERCEL_URL is set", () => {
+    expect(
+      resolveAppUrl(
+        env({
+          VERCEL_ENV: "preview",
+          VERCEL_BRANCH_URL: "walk-the-dog-git-feature.vercel.app",
+          VERCEL_URL: "walk-the-dog-abc123.vercel.app",
+        }),
+      ),
+    ).toBe("https://walk-the-dog-git-feature.vercel.app");
+  });
+});
+
+describe("resolveTrustedOrigins", () => {
+  const base = parseEnv(VALID);
+  const env = (extra: Partial<Env>): Env => ({ ...base, ...extra });
+  const DEPLOYMENT = "walk-the-dog-abc123-przemdos-projects.vercel.app";
+
+  it("trusts the deployment URL on Vercel previews", () => {
+    expect(
+      resolveTrustedOrigins(
+        env({
+          VERCEL_ENV: "preview",
+          VERCEL_BRANCH_URL: "walk-the-dog-git-feature.vercel.app",
+          VERCEL_URL: DEPLOYMENT,
+        }),
+      ),
+    ).toEqual([`https://${DEPLOYMENT}`]);
+  });
+
+  it("lower-cases the host and drops a trailing slash", () => {
+    expect(
+      resolveTrustedOrigins(
+        env({
+          VERCEL_ENV: "preview",
+          VERCEL_URL: "Walk-The-Dog-ABC.vercel.app/",
+        }),
+      ),
+    ).toEqual(["https://walk-the-dog-abc.vercel.app"]);
+  });
+
+  it("trusts the deployment URL on previews even when APP_URL is set", () => {
+    expect(
+      resolveTrustedOrigins(
+        env({
+          APP_URL: "https://dog.example.com",
+          VERCEL_ENV: "preview",
+          VERCEL_URL: DEPLOYMENT,
+        }),
+      ),
+    ).toEqual([`https://${DEPLOYMENT}`]);
+  });
+
+  it("trusts nothing extra on a preview without VERCEL_URL", () => {
+    expect(resolveTrustedOrigins(env({ VERCEL_ENV: "preview" }))).toEqual([]);
+  });
+
+  it("never widens production", () => {
+    expect(
+      resolveTrustedOrigins(
+        env({
+          VERCEL_ENV: "production",
+          VERCEL_PROJECT_PRODUCTION_URL: "www.walk-the-dog.app",
+          VERCEL_URL: "walk-the-dog-prod123-przemdos-projects.vercel.app",
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("trusts nothing extra in development or local runs", () => {
+    expect(
+      resolveTrustedOrigins(
+        env({ VERCEL_ENV: "development", VERCEL_URL: DEPLOYMENT }),
+      ),
+    ).toEqual([]);
+    expect(resolveTrustedOrigins(env({ VERCEL_URL: DEPLOYMENT }))).toEqual([]);
+    expect(resolveTrustedOrigins(base)).toEqual([]);
   });
 });
 
