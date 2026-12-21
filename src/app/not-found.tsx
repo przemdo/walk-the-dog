@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function NotFound() {
   return (
@@ -9,7 +10,7 @@ export default function NotFound() {
       <p className="text-muted-foreground">
         This page doesn&apos;t exist or has moved.
       </p>
-      <Link href="/" className={buttonVariants({ className: "self-start" })}>
+      <Link href="/" className={cn(buttonVariants(), "self-start")}>
         Go to the home page
       </Link>
     </>

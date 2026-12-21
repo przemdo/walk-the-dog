@@ -42,15 +42,12 @@ async function HomeContent() {
           Share your family&apos;s dog walks.
         </p>
         <div className="flex flex-col gap-3">
-          <Link href="/login" className={buttonVariants({ className: "h-10" })}>
+          <Link href="/login" className={cn(buttonVariants(), "h-10")}>
             Log in
           </Link>
           <Link
             href="/signup"
-            className={buttonVariants({
-              variant: "outline",
-              className: "h-10",
-            })}
+            className={cn(buttonVariants({ variant: "outline" }), "h-10")}
           >
             Sign up
           </Link>
