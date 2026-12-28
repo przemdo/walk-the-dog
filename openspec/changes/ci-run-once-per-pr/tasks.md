@@ -11,7 +11,7 @@
 
 ## 3. Integration check
 
-- [ ] 3.1 Push the branch and open the PR. Verify: `gh run list --branch <branch>` shows only `pull_request` runs (no `push` runs) for the branch, and `gh pr checks` lists each job once, with `CI passed` passing.
+- [x] 3.1 Push the branch and open the PR. Verify: `gh run list --branch <branch>` shows only `pull_request` runs (no `push` runs) for the branch, and `gh pr checks` lists each job once, with `CI passed` passing.
 - [ ] 3.2 After a second push to the PR, verify that exactly one new run starts and that any run still in progress for the previous commit is cancelled.
 
 ## Workflow follow-up
