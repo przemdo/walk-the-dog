@@ -1,4 +1,4 @@
-﻿# Tasks
+# Tasks
 
 ## 1. Workflow triggers
 
@@ -7,7 +7,7 @@
 
 ## 2. Documentation
 
-- [x] 2.1 Update the "Continuous integration" section of `README.md` to say CI runs on pull requests and on pushes to `main`, and how to start it by hand for a branch without a PR (Actions tab â†’ CI â†’ Run workflow). Verify: `npm run format:check` passes.
+- [x] 2.1 Update the "Continuous integration" section of `README.md` to say CI runs on pull requests and on pushes to `main`, and how to start it by hand for a branch without a PR (Actions tab → CI → Run workflow). Verify: `npm run format:check` passes.
 
 ## 3. Integration check
 
