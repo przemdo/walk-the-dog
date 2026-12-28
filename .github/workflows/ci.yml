@@ -1,10 +1,15 @@
 name: CI
 
 on:
+  # Pull requests are checked by the pull_request run (the PR merged into
+  # main), so pushes trigger runs only on main. Use "Run workflow" to check a
+  # branch that has no pull request.
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
-# A newer push to the same branch cancels the run it replaces.
+# A newer push to the same pull request (or to main) cancels the run it replaces.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

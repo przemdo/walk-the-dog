@@ -82,7 +82,7 @@ openspec/         specs and planned changes (see "How changes are made")
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request:
+`.github/workflows/ci.yml` runs once for each update to a pull request (testing the PR merged into `main`) and on every push to `main`. A branch without a pull request isn't checked automatically. To check it, open **Actions → CI → Run workflow** on GitHub and pick the branch. These jobs run:
 
 - **Lint, format and types**
 - **Unit and integration tests (coverage)**, against a Postgres service container
