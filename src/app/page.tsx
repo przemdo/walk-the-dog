@@ -29,7 +29,15 @@ export default function Home() {
 
 async function SignedInControls() {
   const user = await getCurrentUser(await headers());
-  return user ? <LogOutButton /> : null;
+  if (!user) return null;
+  return (
+    <div className="flex items-center gap-2">
+      <Link href="/profile" className={buttonVariants({ variant: "outline" })}>
+        Profile
+      </Link>
+      <LogOutButton />
+    </div>
+  );
 }
 
 async function HomeContent() {

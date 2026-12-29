@@ -108,6 +108,7 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage({ code: "NAME_REQUIRED" })).toBe(
       "Enter your name.",
     );
+    expect(authErrorMessage({ code: "NAME_TOO_LONG" })).toMatch(/at most 100/);
     expect(authErrorMessage({ code: "INVALID_TOKEN" })).toBe(
       MESSAGES.linkInvalid,
     );

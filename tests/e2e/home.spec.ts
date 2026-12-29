@@ -25,6 +25,7 @@ test.describe("Home page is served", () => {
       "href",
       "/signup",
     );
+    await expect(page.getByRole("link", { name: "Profile" })).toHaveCount(0);
   });
 
   test("signed-out visitor sees the Sign up link's outline", async ({
@@ -55,6 +56,10 @@ test.describe("Home page is served", () => {
       "href",
       "/family",
     );
+    await expect(page.getByRole("link", { name: "Profile" })).toHaveAttribute(
+      "href",
+      "/profile",
+    );
   });
 
   test("signed-in user without a family opens the root URL", async ({
@@ -71,6 +76,10 @@ test.describe("Home page is served", () => {
       page.getByRole("heading", { name: "Create your family" }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: "Family" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Profile" })).toHaveAttribute(
+      "href",
+      "/profile",
+    );
   });
 });
 

@@ -4,19 +4,23 @@ import { can } from "@/server/permissions";
 import { roleLabel } from "@/server/roles";
 
 import { ConfirmButton } from "./confirm-button";
+import { FamilyName } from "./family-name";
 import { InvitationsSection } from "./invitations-section";
 
 /**
  * The family name and its members with their roles, for every member.
- * Parents also get Remove on other members and the invitations section.
+ * Parents also get Rename, Remove on other members and the invitations
+ * section.
  */
 export function FamilyScreen({ family }: { family: FamilyView }) {
   const canRemove = can(family.myRole, "removeMember");
   return (
     <section aria-labelledby="family-name" className="flex flex-col gap-4">
-      <h2 id="family-name" className="text-lg font-semibold">
-        {family.name}
-      </h2>
+      <FamilyName
+        id="family-name"
+        name={family.name}
+        canRename={can(family.myRole, "renameFamily")}
+      />
       <div className="flex flex-col gap-2">
         <h3 className="text-sm font-medium text-muted-foreground">Members</h3>
         <ul

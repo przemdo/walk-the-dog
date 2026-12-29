@@ -4,6 +4,7 @@ import type { FamilyRole } from "./roles";
 export const FAMILY_ACTIONS = [
   "viewFamily",
   "leave",
+  "renameFamily",
   "viewInvitations",
   "invite",
   "resendInvitation",

@@ -15,7 +15,9 @@ import {
   resolveTrustedOrigins,
 } from "@/lib/env";
 
+import { nameError } from "./accounts";
 import { passwordResetEmail } from "./emails";
+import { familyNameError } from "./family-name";
 import { getMailer, type Mailer } from "./mail";
 import { isFamilyRole } from "./roles";
 
@@ -133,6 +135,24 @@ export function createAuth({
             return { data: { ...user, name } };
           },
         },
+        update: {
+          // Better Auth saves any name, even an empty one. This runs for
+          // every user update, so one without a name passes through.
+          before: async (changes) => {
+            if (changes.name === undefined) return;
+            // The request body isn't type-checked, so this may be anything.
+            const name =
+              typeof changes.name === "string" ? changes.name.trim() : "";
+            const message = nameError(name);
+            if (message) {
+              throw new APIError("BAD_REQUEST", {
+                code: name ? "NAME_TOO_LONG" : "NAME_REQUIRED",
+                message,
+              });
+            }
+            return { data: { ...changes, name } };
+          },
+        },
       },
     },
     rateLimit: {
@@ -166,6 +186,18 @@ export function createAuth({
           // is the final guarantee if two requests race.
           beforeCreateOrganization: async ({ user }) => {
             await refuseSecondFamily(user.id);
+          },
+          // The plugin only refuses an empty string.
+          beforeUpdateOrganization: async ({ organization: changes }) => {
+            if (changes.name === undefined) return;
+            const message = familyNameError(changes.name);
+            if (message) {
+              throw new APIError("BAD_REQUEST", {
+                code: "INVALID_NAME",
+                message,
+              });
+            }
+            return { data: { ...changes, name: changes.name.trim() } };
           },
           beforeAddMember: async ({ user }) => {
             await refuseSecondFamily(user.id);

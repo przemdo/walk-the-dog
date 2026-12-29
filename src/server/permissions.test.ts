@@ -25,6 +25,7 @@ describe("can", () => {
   });
 
   it.each([
+    "renameFamily",
     "viewInvitations",
     "invite",
     "resendInvitation",

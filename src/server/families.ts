@@ -6,6 +6,7 @@ import { type Database, getDb } from "@/db/client";
 import { family, family_invitation, family_member, user } from "@/db/schema";
 
 import { type Auth, getAuth } from "./auth";
+import { familyNameError } from "./family-name";
 import { can, type FamilyAction } from "./permissions";
 import {
   fail,
@@ -20,8 +21,6 @@ import { type FamilyRole, isFamilyRole } from "./roles";
 import { type CurrentUser, getCurrentUser } from "./session";
 
 export type Deps = { auth?: Auth; db?: Database };
-
-export const MAX_FAMILY_NAME_LENGTH = 50;
 
 export type Membership = {
   memberId: string;
@@ -108,15 +107,6 @@ export async function authorize(
   return actor as Actor & { membership: Membership };
 }
 
-export function familyNameError(name: string): string | undefined {
-  const trimmed = name.trim();
-  if (!trimmed) return "Enter a name for your family.";
-  if (trimmed.length > MAX_FAMILY_NAME_LENGTH) {
-    return `The name must be at most ${MAX_FAMILY_NAME_LENGTH} characters.`;
-  }
-  return undefined;
-}
-
 function slugFor(name: string): string {
   const base = name
     .toLowerCase()
@@ -151,6 +141,32 @@ export async function createFamily(
   } catch (error) {
     return fromAuthError(error);
   }
+}
+
+/** A parent renames their own family. */
+export async function renameFamily(
+  headers: Headers,
+  name: string,
+  deps: Deps = {},
+): Promise<Result> {
+  const auth = deps.auth ?? getAuth();
+  const actor = await authorize(headers, "renameFamily", { ...deps, auth });
+  if ("ok" in actor) return actor;
+  const nameError = familyNameError(name);
+  if (nameError) return fail(400, "INVALID_NAME", nameError);
+
+  try {
+    await auth.api.updateOrganization({
+      headers,
+      body: {
+        organizationId: actor.membership.familyId,
+        data: { name: name.trim() },
+      },
+    });
+  } catch (error) {
+    return fromAuthError(error);
+  }
+  return { ok: true };
 }
 
 /**

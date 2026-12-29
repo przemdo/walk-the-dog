@@ -15,6 +15,8 @@ export const authClient = {
   signOut: vi.fn(),
   requestPasswordReset: vi.fn(),
   resetPassword: vi.fn(),
+  updateUser: vi.fn(),
+  changePassword: vi.fn(),
 };
 
 export function resetMocks() {
@@ -27,6 +29,8 @@ export function resetMocks() {
     authClient.signOut,
     authClient.requestPasswordReset,
     authClient.resetPassword,
+    authClient.updateUser,
+    authClient.changePassword,
   ]) {
     fn.mockReset();
   }

@@ -10,6 +10,7 @@ const actions = vi.hoisted(() => ({
   cancelAction: vi.fn(),
   removeMemberAction: vi.fn(),
   leaveFamilyAction: vi.fn(),
+  renameFamilyAction: vi.fn(),
 }));
 vi.mock("@/app/actions", () => actions);
 
@@ -102,6 +103,67 @@ describe("FamilyScreen", () => {
     await user.click(within(dialog).getByRole("button", { name: "Leave" }));
 
     expect(actions.leaveFamilyAction).toHaveBeenCalled();
+  });
+});
+
+describe("renaming the family", () => {
+  async function openRename() {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Rename" }));
+    return { user, input: screen.getByLabelText("Family name") };
+  }
+
+  it("isn't offered to a child", () => {
+    render(<FamilyScreen family={family} />);
+
+    expect(screen.queryByRole("button", { name: "Rename" })).toBeNull();
+  });
+
+  it("starts with the current name, saves the new one and closes", async () => {
+    actions.renameFamilyAction.mockResolvedValue({});
+    render(<FamilyScreen family={asParent} />);
+
+    const { user, input } = await openRename();
+    expect(input).toHaveValue("The Smiths");
+    await user.clear(input);
+    await user.type(input, "The Joneses");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(actions.renameFamilyAction).toHaveBeenCalledWith("The Joneses");
+    expect(
+      await screen.findByRole("button", { name: "Rename" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the name when cancelled", async () => {
+    render(<FamilyScreen family={asParent} />);
+
+    const { user, input } = await openRename();
+    await user.type(input, " and Co");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(
+      screen.getByRole("heading", { name: "The Smiths" }),
+    ).toBeInTheDocument();
+    expect(actions.renameFamilyAction).not.toHaveBeenCalled();
+    expect((await openRename()).input).toHaveValue("The Smiths");
+  });
+
+  it("stays open with what was typed when the name is refused", async () => {
+    actions.renameFamilyAction.mockResolvedValue({
+      error: "Enter a name for your family.",
+    });
+    render(<FamilyScreen family={asParent} />);
+
+    const { user, input } = await openRename();
+    await user.clear(input);
+    await user.type(input, "  ");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(
+      await screen.findByText("Enter a name for your family."),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Family name")).toHaveValue("  ");
   });
 });
 
