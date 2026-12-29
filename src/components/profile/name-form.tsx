@@ -57,6 +57,7 @@ export function NameForm({ name, email }: { name: string; email: string }) {
         type="email"
         value={email}
         readOnly
+        className="h-10 bg-muted text-muted-foreground"
         aria-describedby="email-hint"
       />
       <p id="email-hint" className="-mt-2 text-sm text-muted-foreground">

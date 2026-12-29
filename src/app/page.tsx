@@ -32,7 +32,10 @@ async function SignedInControls() {
   if (!user) return null;
   return (
     <div className="flex items-center gap-2">
-      <Link href="/profile" className={buttonVariants({ variant: "outline" })}>
+      <Link
+        href="/profile"
+        className={cn(buttonVariants({ variant: "outline" }))}
+      >
         Profile
       </Link>
       <LogOutButton />

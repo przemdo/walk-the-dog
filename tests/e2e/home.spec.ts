@@ -52,6 +52,12 @@ test.describe("Home page is served", () => {
     await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Log in" })).toHaveCount(0);
     await expectSchedule(page);
+    // An outline button, like "Log out" next to it.
+    const profileBorder = await page
+      .getByRole("link", { name: "Profile" })
+      .evaluate((link) => getComputedStyle(link).borderTopColor);
+    expect(profileBorder).not.toBe("rgba(0, 0, 0, 0)");
+    expect(profileBorder).not.toBe("transparent");
     await expect(page.getByRole("link", { name: "Family" })).toHaveAttribute(
       "href",
       "/family",

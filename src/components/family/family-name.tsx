@@ -38,7 +38,13 @@ export function FamilyName({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
+      {/* While editing, the field replaces the name; the heading stays for
+          screen readers, since it labels the section. */}
+      <div
+        className={
+          editing ? "sr-only" : "flex items-center justify-between gap-3"
+        }
+      >
         <h2 id={id} className="min-w-0 text-lg font-semibold wrap-anywhere">
           {name}
         </h2>
