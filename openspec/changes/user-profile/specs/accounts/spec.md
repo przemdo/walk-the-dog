@@ -57,7 +57,7 @@ The system SHALL let a signed-in user, parent or child, change their own name to
 - **THEN** the request is rejected as unauthenticated and nothing changes
 
 ### Requirement: User can change their password
-The system SHALL let a signed-in user, parent or child, change their own password by submitting their current password and a new one of 8 to 128 characters. A wrong current password SHALL be rejected with a message that says so.
+The system SHALL let a signed-in user, parent or child, change their own password by submitting their current password and a new one of 8 to 128 characters. The form SHALL ask for the new password twice. A wrong current password SHALL be rejected with a message that says so.
 
 #### Scenario: Password changed
 - **WHEN** a user submits their correct current password and a valid new one
@@ -73,6 +73,11 @@ The system SHALL let a signed-in user, parent or child, change their own passwor
 - **WHEN** a user leaves the current password empty, or submits a new password of 7 characters
 - **THEN** the password is not changed
 - **AND** the form marks the field that needs correcting
+
+#### Scenario: New password repeated differently
+- **WHEN** a user enters a valid new password but repeats it differently, or doesn't repeat it
+- **THEN** the password is not changed
+- **AND** the form says the new passwords don't match
 
 #### Scenario: Password change without a session
 - **WHEN** a client without a session sends a request to change a password

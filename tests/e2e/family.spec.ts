@@ -100,13 +100,22 @@ test.describe("Parent can rename the family", () => {
 
     await rename(page, "The Joneses");
     const heading = page.getByRole("heading", { name: "The Joneses" });
+    // By role, because Next.js keeps the page just left hidden in the DOM.
+    const onHome = page
+      .getByRole("paragraph")
+      .filter({ hasText: "The Joneses" });
     await expect(heading).toBeVisible();
     await expect(page.getByLabel("Family name")).toHaveCount(0);
-    await page.reload();
+    await page.getByRole("link", { name: "Back to schedule" }).click();
+    await expectSchedule(page);
+    await expect(onHome).toBeVisible();
+    await page.goto("/family");
     await expect(heading).toBeVisible();
 
     await logOut(page);
     await logIn(page, family.members[0]);
+    await expectSchedule(page);
+    await expect(onHome).toBeVisible();
     await openFamilyPage(page);
     await expect(heading).toBeVisible();
   });
@@ -132,13 +141,17 @@ test.describe("Parent can rename the family", () => {
       const longName = "W".repeat(50);
       const family = await seedFamily({ familyName: longName });
       await logIn(page, family.parent);
-      await openFamilyPage(page);
       const overflow = () =>
         page.evaluate(
           () =>
             document.documentElement.scrollWidth -
             document.documentElement.clientWidth,
         );
+
+      await expectSchedule(page);
+      await expect(page.getByText(longName)).toBeVisible();
+      expect(await overflow()).toBeLessThanOrEqual(0);
+      await openFamilyPage(page);
 
       await expect(page.getByRole("heading", { name: longName })).toBeVisible();
       expect(await overflow()).toBeLessThanOrEqual(0);

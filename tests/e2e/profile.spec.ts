@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { logIn, logOut, signUp, SLOW_AUTH_TIMEOUT } from "./support/accounts";
+import { logIn, logOut, SLOW_AUTH_TIMEOUT } from "./support/accounts";
 import { expectSchedule, openFamilyPage } from "./support/navigation";
 import { seedFamily, seedSlot, seedUser } from "./support/seed";
 
@@ -19,9 +19,15 @@ function status(page: Page) {
   return page.getByRole("main").getByRole("status");
 }
 
-async function changePassword(page: Page, current: string, next: string) {
+async function changePassword(
+  page: Page,
+  current: string,
+  next: string,
+  repeated = next,
+) {
   await page.getByLabel("Current password").fill(current);
-  await page.getByLabel("New password").fill(next);
+  await page.getByLabel("New password", { exact: true }).fill(next);
+  await page.getByLabel("Repeat new password").fill(repeated);
   await page.getByRole("button", { name: "Change password" }).click();
 }
 
@@ -124,6 +130,19 @@ test.describe("User can change their password", () => {
     await expect(page.getByText("Current password is incorrect.")).toBeVisible({
       timeout: SLOW_AUTH_TIMEOUT,
     });
+  });
+
+  test("a new password repeated differently is refused", async ({ page }) => {
+    const user = await seedUser("Alex");
+    await logIn(page, user);
+    await openProfile(page);
+
+    await changePassword(page, user.password, NEW_PASSWORD, "something-else");
+
+    await expect(
+      page.getByText("The new passwords don't match."),
+    ).toBeVisible();
+    await expect(status(page)).toHaveCount(0);
   });
 
   test("a change signs out other devices and replaces the old password", async ({

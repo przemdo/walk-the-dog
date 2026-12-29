@@ -34,6 +34,7 @@
   - a wrong current password shows its message, and a correct change is confirmed;
   - after a change, the user is still signed in after a reload, a second browser context is signed out, and only the new password logs in;
   - at 360 px, the profile page and the signed-in home page have no horizontal overflow.
+- [x] 2.4 Ask for the new password twice (design.md decision 6). Verify with unit tests that a different or missing repeat marks that field and sends nothing, and with a Playwright test on both phone profiles.
 
 ## 3. Family name
 
@@ -52,10 +53,11 @@
   - an empty name shows an error and the old name remains after a reload;
   - a child sees no "Rename" button;
   - at 360 px, a 50-character name with no spaces causes no horizontal overflow, both shown and being edited.
+- [x] 3.4 Show the family's name on the home page (design.md decision 10). Verify with unit and integration tests that the schedule view carries and shows it, and on both phone profiles that a parent and a child see it, that a rename shows after "Back to schedule", and that a 50-character name causes no horizontal overflow at 360 px.
 
 ## 4. Integration check
 
-- [x] 4.1 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage` (every metric at 80% or more), `npm run test:e2e` and `openspec validate user-profile --strict` locally. Push the branch, open a PR and verify every CI job passes.
+- [ ] 4.1 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage` (every metric at 80% or more), `npm run test:e2e` and `openspec validate user-profile --strict` locally. Push the branch, open a PR and verify every CI job passes.
 - [ ] 4.2 On the PR's preview deployment, change a name and a password on a phone, and rename the family as a parent. Check that the family page shows both new names and that the new password logs in.
 
 ## Workflow follow-up

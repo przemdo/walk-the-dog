@@ -13,7 +13,7 @@ import {
 
 import { SignedOutMessage } from "./signed-out-message";
 
-type PasswordErrors = { current?: string; next?: string };
+type PasswordErrors = { current?: string; next?: string; repeat?: string };
 
 /** Changes the password, which also signs the user out on other devices. */
 export function PasswordForm() {
@@ -29,15 +29,18 @@ export function PasswordForm() {
     const data = new FormData(form);
     const currentPassword = String(data.get("currentPassword") ?? "");
     const newPassword = String(data.get("newPassword") ?? "");
+    const repeated = String(data.get("repeatedPassword") ?? "");
     const invalid: PasswordErrors = {
       current: currentPassword ? undefined : "Enter your current password.",
       next: newPasswordError(newPassword),
+      repeat:
+        repeated === newPassword ? undefined : "The new passwords don't match.",
     };
     setErrors(invalid);
     setFormError(undefined);
     setSignedOut(false);
     setChanged(false);
-    if (invalid.current || invalid.next) return;
+    if (invalid.current || invalid.next || invalid.repeat) return;
 
     setPending(true);
     const { error } = await authClient.changePassword({
@@ -93,6 +96,14 @@ export function PasswordForm() {
       <p className="-mt-2 text-sm text-muted-foreground">
         At least 8 characters.
       </p>
+      <FormField
+        id="repeated-password"
+        name="repeatedPassword"
+        label="Repeat new password"
+        type="password"
+        autoComplete="new-password"
+        error={errors.repeat}
+      />
       <Button type="submit" className="h-10" disabled={pending}>
         {pending ? "Saving…" : "Change password"}
       </Button>

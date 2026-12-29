@@ -112,12 +112,14 @@ describe("NameForm", () => {
 });
 
 describe("PasswordForm", () => {
-  async function change(current: string, next: string) {
+  async function change(current: string, next: string, repeated = next) {
     render(<PasswordForm />);
     const user = userEvent.setup();
     if (current)
       await user.type(screen.getByLabelText("Current password"), current);
     if (next) await user.type(screen.getByLabelText("New password"), next);
+    if (repeated)
+      await user.type(screen.getByLabelText("Repeat new password"), repeated);
     await user.click(screen.getByRole("button", { name: "Change password" }));
   }
 
@@ -136,7 +138,20 @@ describe("PasswordForm", () => {
     );
     expect(screen.getByLabelText("Current password")).toHaveValue("");
     expect(screen.getByLabelText("New password")).toHaveValue("");
+    expect(screen.getByLabelText("Repeat new password")).toHaveValue("");
   });
+
+  it.each(["a-new-pasword", ""])(
+    "refuses when the new password is repeated as %j",
+    async (repeated) => {
+      await change("old-password", "a-new-password", repeated);
+
+      expect(
+        screen.getByLabelText("Repeat new password"),
+      ).toHaveAccessibleDescription("The new passwords don't match.");
+      expect(authClient.changePassword).not.toHaveBeenCalled();
+    },
+  );
 
   it("asks for the current password first", async () => {
     await change("", "a-new-password");

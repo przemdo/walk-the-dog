@@ -31,6 +31,7 @@ export type SlotView = {
 export type DayView = { weekday: Weekday; label: string; slots: SlotView[] };
 
 export type ScheduleView = {
+  familyName: string;
   choreId: string;
   choreName: string;
   /** Whether the viewer may assign and clear slots (parents only). */
@@ -110,6 +111,7 @@ export async function getSchedule(
   return {
     ok: true,
     schedule: {
+      familyName: membership.familyName,
       choreId: dogWalk.id,
       choreName: dogWalk.name,
       canEdit: can(membership.role, "editSchedule"),

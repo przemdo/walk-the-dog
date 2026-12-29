@@ -72,11 +72,11 @@ The 401 case is real: a password change on one device leaves the profile page op
 
 1. The app title and "Log out", then a "Back to home" link.
 2. **Your profile**: the email in a read-only field with the hint "You log in with this email. It can't be changed.", then "Your name" and "Save name".
-3. **Change password**: "Current password", "New password" with the "At least 8 characters." hint, and "Change password".
+3. **Change password**: "Current password", "New password" with the "At least 8 characters." hint, "Repeat new password", and "Change password".
 
 Name and password are separate forms, so changing a name never asks for a password. After saving a name the form calls `router.refresh()`, so pages already visited don't show the old one. After a password change both password fields are cleared.
 
-There is no "repeat new password" field, in line with sign-up and reset. Someone who mistypes can recover through "Forgot your password?".
+The new password is entered twice, because it is hidden while typing and a typo would lock the user out. Only the form compares the two; the server receives one. Sign-up and reset still ask once.
 
 ### 7. The "Profile" link sits in the home page header
 
@@ -98,6 +98,10 @@ The family's `slug` keeps its original value. It is never shown and nothing link
 ### 9. Rename in place on the family page
 
 Parents see a "Rename" button beside the family name. It swaps the name for a "Family name" field, filled with the current name, with "Save" and "Cancel". An error shows under the field and keeps it open. This needs no extra screen, and the profile page stays about the user alone.
+
+### 10. The family's name on the home page
+
+It is a small line above "Dog walk", next to the "Family" button, so it adds little height on a phone. `getSchedule` already loads the family, so it returns the name in `ScheduleView` without another query.
 
 ## Risks / Trade-offs
 

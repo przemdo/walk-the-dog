@@ -52,6 +52,7 @@ test.describe("Home page is served", () => {
     await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Log in" })).toHaveCount(0);
     await expectSchedule(page);
+    await expect(page.getByText(family.familyName)).toBeVisible();
     // An outline button, like "Log out" next to it.
     const profileBorder = await page
       .getByRole("link", { name: "Profile" })

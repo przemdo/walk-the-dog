@@ -16,3 +16,14 @@ The system SHALL show every signed-in user, whether or not they have a family, a
 #### Scenario: Signed-out visitor opens the home page
 - **WHEN** a signed-out visitor opens `/`
 - **THEN** the page shows no "Profile" link
+
+### Requirement: Home page shows the family's name
+The system SHALL show every member, parent or child, the name of their family above the schedule on the home page.
+
+#### Scenario: Parent or child opens the home page
+- **WHEN** a signed-in parent or child of the family "The Smiths" opens `/`
+- **THEN** the page shows "The Smiths" above the schedule
+
+#### Scenario: Family is renamed
+- **WHEN** a parent renames the family and goes back to the home page
+- **THEN** the home page shows the new name

@@ -9,9 +9,10 @@ Once someone has signed up, they can't correct their name or change their passwo
 - Add a profile page at `/profile`, reached through a "Profile" link in the home page header, for every signed-in user: parents, children and users without a family.
 - Show the user's email address, which is their login, as read-only.
 - Let the user change their name. The family page and the schedule show the new name.
-- Let the user change their password by entering their current one. This signs them out on their other devices and keeps them signed in on this one.
+- Let the user change their password by entering their current one and the new one twice. This signs them out on their other devices and keeps them signed in on this one.
 - Rate-limit password changes like the other account actions.
 - Let parents rename their family on the family page. Children see the name but can't change it.
+- Show the family's name on the home page, above the schedule.
 - Never accept an empty name, for a person or a family, even in a request that bypasses the forms.
 
 ### How the issue's words are read
@@ -36,7 +37,7 @@ None.
 
 - `accounts`: adds the profile page, changing the name and changing the password; the rate-limit requirement now also covers password changes.
 - `families`: parents can rename their family.
-- `app-shell`: the home page shows signed-in users a "Profile" link.
+- `app-shell`: the home page shows signed-in users a "Profile" link, and members their family's name.
 
 ## Impact
 

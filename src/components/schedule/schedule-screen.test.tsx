@@ -20,6 +20,7 @@ function scheduleWith(
   assigned: Record<string, (typeof members)[number]> = {},
 ): ScheduleView {
   return {
+    familyName: "The Smiths",
     choreId: "c1",
     choreName: "Dog walk",
     canEdit,
@@ -51,6 +52,7 @@ describe("ScheduleScreen", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Dog walk" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("The Smiths")).toBeInTheDocument();
     expect(
       screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
     ).toEqual(WEEKDAYS.map((d) => `${d.label}Today`));
