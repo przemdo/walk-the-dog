@@ -25,6 +25,7 @@ test.describe("Home page is served", () => {
       "href",
       "/signup",
     );
+    await expect(page.getByRole("link", { name: "Profile" })).toHaveCount(0);
   });
 
   test("signed-out visitor sees the Sign up link's outline", async ({
@@ -51,9 +52,20 @@ test.describe("Home page is served", () => {
     await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Log in" })).toHaveCount(0);
     await expectSchedule(page);
+    await expect(page.getByText(family.familyName)).toBeVisible();
+    // An outline button, like "Log out" next to it.
+    const profileBorder = await page
+      .getByRole("link", { name: "Profile" })
+      .evaluate((link) => getComputedStyle(link).borderTopColor);
+    expect(profileBorder).not.toBe("rgba(0, 0, 0, 0)");
+    expect(profileBorder).not.toBe("transparent");
     await expect(page.getByRole("link", { name: "Family" })).toHaveAttribute(
       "href",
       "/family",
+    );
+    await expect(page.getByRole("link", { name: "Profile" })).toHaveAttribute(
+      "href",
+      "/profile",
     );
   });
 
@@ -71,6 +83,10 @@ test.describe("Home page is served", () => {
       page.getByRole("heading", { name: "Create your family" }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: "Family" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Profile" })).toHaveAttribute(
+      "href",
+      "/profile",
+    );
   });
 });
 

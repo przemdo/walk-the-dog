@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { logIn, signUp } from "./support/accounts";
+import { logIn, logOut, signUp } from "./support/accounts";
 import { expectSchedule, openFamilyPage } from "./support/navigation";
 import { seedFamily } from "./support/seed";
 
@@ -76,12 +76,90 @@ test.describe("Members can view their own family only", () => {
     // Parents' controls are not rendered for a child.
     await expect(page.getByRole("button", { name: /Invite/ })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /Remove/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Rename" })).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Leave family" }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Invitations" }),
     ).toHaveCount(0);
+  });
+});
+
+test.describe("Parent can rename the family", () => {
+  async function rename(page: Page, name: string) {
+    await page.getByRole("button", { name: "Rename" }).click();
+    await page.getByLabel("Family name").fill(name);
+    await page.getByRole("button", { name: "Save" }).click();
+  }
+
+  test("every member sees the new name", async ({ page }) => {
+    const family = await seedFamily();
+    await logIn(page, family.parent);
+    await openFamilyPage(page);
+
+    await rename(page, "The Joneses");
+    const heading = page.getByRole("heading", { name: "The Joneses" });
+    // By role, because Next.js keeps the page just left hidden in the DOM.
+    const onHome = page
+      .getByRole("paragraph")
+      .filter({ hasText: "The Joneses" });
+    await expect(heading).toBeVisible();
+    await expect(page.getByLabel("Family name")).toHaveCount(0);
+    await page.getByRole("link", { name: "Back to schedule" }).click();
+    await expectSchedule(page);
+    await expect(onHome).toBeVisible();
+    await page.goto("/family");
+    await expect(heading).toBeVisible();
+
+    await logOut(page);
+    await logIn(page, family.members[0]);
+    await expectSchedule(page);
+    await expect(onHome).toBeVisible();
+    await openFamilyPage(page);
+    await expect(heading).toBeVisible();
+  });
+
+  test("an empty name is refused", async ({ page }) => {
+    const family = await seedFamily();
+    await logIn(page, family.parent);
+    await openFamilyPage(page);
+
+    await rename(page, "   ");
+    await expect(page.getByText("Enter a name for your family.")).toBeVisible();
+
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "The Smiths" }),
+    ).toBeVisible();
+  });
+
+  test.describe("on a small phone", () => {
+    test.use({ viewport: { width: 360, height: 740 } });
+
+    test("a long name is no wider than the viewport", async ({ page }) => {
+      const longName = "W".repeat(50);
+      const family = await seedFamily({ familyName: longName });
+      await logIn(page, family.parent);
+      const overflow = () =>
+        page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        );
+
+      await expectSchedule(page);
+      await expect(page.getByText(longName)).toBeVisible();
+      expect(await overflow()).toBeLessThanOrEqual(0);
+      await openFamilyPage(page);
+
+      await expect(page.getByRole("heading", { name: longName })).toBeVisible();
+      expect(await overflow()).toBeLessThanOrEqual(0);
+
+      await page.getByRole("button", { name: "Rename" }).click();
+      await expect(page.getByLabel("Family name")).toHaveValue(longName);
+      expect(await overflow()).toBeLessThanOrEqual(0);
+    });
   });
 });
 

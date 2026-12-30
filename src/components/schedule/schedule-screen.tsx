@@ -7,7 +7,7 @@ import { SlotText } from "./slot-text";
 import { DayHeading, TodayRoot } from "./today";
 
 /**
- * The family's weekly schedule, Monday to Sunday, three slots a day, with
+ * The family's name and weekly schedule, Monday to Sunday, three slots a day, with
  * today marked. Parents get a picker on every slot; children see plain text.
  */
 export function ScheduleScreen({
@@ -21,9 +21,14 @@ export function ScheduleScreen({
   return (
     <TodayRoot labelledBy="schedule-title" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-4">
-        <h2 id="schedule-title" className="text-lg font-semibold">
-          {schedule.choreName}
-        </h2>
+        <div className="min-w-0">
+          <p className="text-sm wrap-anywhere text-muted-foreground">
+            {schedule.familyName}
+          </p>
+          <h2 id="schedule-title" className="text-lg font-semibold">
+            {schedule.choreName}
+          </h2>
+        </div>
         {action}
       </div>
       {schedule.days.map((day) => (

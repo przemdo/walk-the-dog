@@ -7,7 +7,12 @@ import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { createFamily, leave, removeMember } from "@/server/families";
+import {
+  createFamily,
+  leave,
+  removeMember,
+  renameFamily,
+} from "@/server/families";
 import {
   accept,
   cancel,
@@ -37,6 +42,16 @@ export async function createFamilyAction(
   if (!result.ok) return { error: result.message };
   refresh();
   return { done: true };
+}
+
+/** A parent renames their family. */
+export async function renameFamilyAction(
+  name: string,
+): Promise<{ error?: string }> {
+  const result = await renameFamily(await headers(), name);
+  if (!result.ok) return { error: result.message };
+  refresh();
+  return {};
 }
 
 export async function inviteAction(

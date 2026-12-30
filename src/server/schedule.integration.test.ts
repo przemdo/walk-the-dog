@@ -60,6 +60,7 @@ describe("getSchedule", () => {
 
     const schedule = await scheduleFor(parent.headers, auth);
 
+    expect(schedule.familyName).toBe("The Smiths");
     expect(schedule.choreName).toBe("Dog walk");
     expect(schedule.days.map((d) => d.label)).toEqual([
       "Monday",

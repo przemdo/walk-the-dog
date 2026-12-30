@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   cancel: vi.fn(),
   accept: vi.fn(),
   removeMember: vi.fn(),
+  renameFamily: vi.fn(),
   leave: vi.fn(),
   setSlot: vi.fn(),
   redirect: vi.fn(() => {
@@ -23,6 +24,7 @@ vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 vi.mock("@/server/families", () => ({
   createFamily: mocks.createFamily,
   removeMember: mocks.removeMember,
+  renameFamily: mocks.renameFamily,
   leave: mocks.leave,
 }));
 vi.mock("@/server/invitations", () => ({
@@ -42,6 +44,7 @@ import {
   joinAction,
   leaveFamilyAction,
   removeMemberAction,
+  renameFamilyAction,
   resendAction,
   setSlotAction,
 } from "./actions";
@@ -90,6 +93,28 @@ describe("createFamilyAction", () => {
     expect(mocks.createFamily).toHaveBeenCalledWith(requestHeaders, "");
     expect(mocks.refresh).not.toHaveBeenCalled();
     expect(state).toEqual({ error: "Enter a name for your family." });
+  });
+});
+
+describe("renameFamilyAction", () => {
+  it("passes the request headers and the name on, then refreshes", async () => {
+    mocks.renameFamily.mockResolvedValue({ ok: true });
+
+    expect(await renameFamilyAction("The Joneses")).toEqual({});
+    expect(mocks.renameFamily).toHaveBeenCalledWith(
+      requestHeaders,
+      "The Joneses",
+    );
+    expect(mocks.refresh).toHaveBeenCalled();
+  });
+
+  it("returns the failure message and doesn't refresh", async () => {
+    mocks.renameFamily.mockResolvedValue(failure);
+
+    expect(await renameFamilyAction("Kids Rule")).toEqual({
+      error: failure.message,
+    });
+    expect(mocks.refresh).not.toHaveBeenCalled();
   });
 });
 

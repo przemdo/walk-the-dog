@@ -19,6 +19,7 @@ const SUNDAY = new Date(2026, 11, 27, 18, 0, 0);
 const schedule: ScheduleView = {
   choreId: "c1",
   choreName: "Dog walk",
+  familyName: "The Smiths",
   canEdit: false,
   members: [],
   days: WEEKDAYS.map(({ weekday, label }) => ({

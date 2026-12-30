@@ -70,6 +70,8 @@ export const MESSAGES = {
   linkInvalid: "This link is no longer valid.",
   resetSent:
     "If an account exists for this email, we've sent a link to reset the password.",
+  currentPassword: "Current password is incorrect.",
+  signedOut: "You've been signed out.",
   generic: "Something went wrong. Please try again.",
 } as const;
 
@@ -100,6 +102,8 @@ export function authErrorMessage(error: AuthClientError): string {
       return newPasswordError("x".repeat(MAX_PASSWORD_LENGTH + 1)) as string;
     case "NAME_REQUIRED":
       return nameError("") as string;
+    case "NAME_TOO_LONG":
+      return nameError("x".repeat(MAX_NAME_LENGTH + 1)) as string;
     case "INVALID_TOKEN":
     case "TOKEN_EXPIRED":
       return MESSAGES.linkInvalid;
