@@ -58,7 +58,7 @@
 ## 4. Integration check
 
 - [x] 4.1 Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage` (every metric at 80% or more), `npm run test:e2e` and `openspec validate user-profile --strict` locally. Push the branch, open a PR and verify every CI job passes.
-- [ ] 4.2 On the PR's preview deployment, change a name and a password on a phone, and rename the family as a parent. Check that the family page shows both new names and that the new password logs in.
+- [x] 4.2 On the PR's preview deployment, change a name and a password on a phone, and rename the family as a parent. Check that the family page shows both new names and that the new password logs in.
 
 ## Workflow follow-up
 
